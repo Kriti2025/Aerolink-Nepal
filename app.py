@@ -51,18 +51,15 @@ st.subheader(
     "Airport Communication & Surveillance Network Simulator"
 )
 
-st.info("Version 0.2 | Educational Engineering Simulation")
+st.info(
+    "Version 0.3 | Includes Fixed vs Adaptive Failover Research"
+)
 
 st.write(
     "Explore digital communication, wireless propagation, "
     "network quality, aircraft surveillance, reliability, "
     "and integrated system performance."
 )
-
-
-# ============================================================
-# ENGINEERING MODULE SELECTION
-# ============================================================
 
 selected_module = st.selectbox(
     "Choose an Engineering Module",
@@ -73,9 +70,23 @@ selected_module = st.selectbox(
         "Aircraft Surveillance Simulator",
         "Reliability and Failover",
         "Integrated System Simulation",
+        "Research: Fixed vs Adaptive Failover",
     ],
     key="main_module_selector",
 )
+
+
+# ============================================================
+# HELPER: DISPLAY COMPACT GRAPHS
+# ============================================================
+
+def show_graph(fig, width=680):
+    """
+    Display graphs at a controlled width
+    rather than stretching across the full page.
+    """
+    st.pyplot(fig, width=width)
+    plt.close(fig)
 
 
 # ============================================================
@@ -114,7 +125,10 @@ if selected_module == "Digital Communication":
         key="bpsk_ebn0",
     )
 
-    if st.button("Run BPSK Simulation", key="bpsk_run"):
+    if st.button(
+        "Run BPSK Simulation",
+        key="bpsk_run",
+    ):
 
         bits = np.random.randint(0, 2, num_bits)
 
@@ -148,7 +162,7 @@ if selected_module == "Digital Communication":
         c2.metric("Bit Errors", errors)
         c3.metric("BER", f"{ber:.6f}")
 
-        fig, ax = plt.subplots(figsize=(9, 4))
+        fig, ax = plt.subplots(figsize=(7, 3.5))
 
         ax.plot(
             symbols[:30],
@@ -171,12 +185,11 @@ if selected_module == "Digital Communication":
         ax.set_title("BPSK Through AWGN")
         ax.set_xlabel("Symbol Index")
         ax.set_ylabel("Amplitude")
-
         ax.grid(True)
         ax.legend()
 
-        st.pyplot(fig)
-        plt.close(fig)
+        fig.tight_layout()
+        show_graph(fig)
 
     st.divider()
 
@@ -203,7 +216,10 @@ if selected_module == "Digital Communication":
         key="fec_esn0",
     )
 
-    if st.button("Run FEC + AWGN", key="fec_awgn_run"):
+    if st.button(
+        "Run FEC + AWGN",
+        key="fec_awgn_run",
+    ):
 
         result = run_fec_awgn(
             num_bits=fec_bits,
@@ -222,12 +238,27 @@ if selected_module == "Digital Communication":
             f"{result['decoded_ber']:.6f}",
         )
 
-        st.write("Information bits:", result["num_bits"])
-        st.write("Coded bits:", result["coded_bits"])
-        st.write("Coded-bit errors:", result["coded_errors"])
-        st.write("Errors after FEC:", result["decoded_errors"])
+        st.write(
+            "Information bits:",
+            result["num_bits"],
+        )
 
-        fig, ax = plt.subplots(figsize=(8, 4))
+        st.write(
+            "Coded bits:",
+            result["coded_bits"],
+        )
+
+        st.write(
+            "Coded-bit errors:",
+            result["coded_errors"],
+        )
+
+        st.write(
+            "Errors after FEC:",
+            result["decoded_errors"],
+        )
+
+        fig, ax = plt.subplots(figsize=(7, 3.5))
 
         ax.bar(
             ["Before Decoding", "After Decoding"],
@@ -241,13 +272,12 @@ if selected_module == "Digital Communication":
         ax.set_ylabel("Bit Error Rate")
         ax.grid(True, axis="y", alpha=0.3)
 
-        st.pyplot(fig)
-        plt.close(fig)
+        fig.tight_layout()
+        show_graph(fig)
 
         st.caption(
             "These BER values have different denominators "
-            "and do not alone demonstrate energy-efficiency "
-            "improvement."
+            "and do not alone demonstrate energy-efficiency improvement."
         )
 
     st.divider()
@@ -272,7 +302,10 @@ if selected_module == "Digital Communication":
         if not message or any(
             ch not in "01" for ch in message
         ):
-            st.error("Enter only binary digits 0 and 1.")
+
+            st.error(
+                "Enter only binary digits 0 and 1."
+            )
 
         else:
 
@@ -284,10 +317,8 @@ if selected_module == "Digital Communication":
 
             received = encoded.copy()
 
-            # Introduce one error in each block of 3 bits
             received[1::3] ^= 1
 
-            # Majority vote
             decoded = (
                 received.reshape(-1, 3).sum(axis=1) >= 2
             ).astype(int)
@@ -313,19 +344,26 @@ if selected_module == "Digital Communication":
 
             c1.metric(
                 "Coded Errors",
-                int(np.count_nonzero(encoded != received)),
+                int(
+                    np.count_nonzero(
+                        encoded != received
+                    )
+                ),
             )
 
             c2.metric(
                 "Errors After FEC",
-                int(np.count_nonzero(original != decoded)),
+                int(
+                    np.count_nonzero(
+                        original != decoded
+                    )
+                ),
             )
 
     st.divider()
 
     # --------------------------------------------------------
     # EXPERIMENT 4: THEORETICAL VS SIMULATED BPSK BER
-    # NEW MODEL-VALIDATION SECTION
     # --------------------------------------------------------
 
     st.subheader(
@@ -352,14 +390,12 @@ if selected_module == "Digital Communication":
         key="ber_analysis_run",
     ):
 
-        # Obtain both simulated and theoretical BER
         ebn0_values, simulated_ber, theoretical_ber = (
             run_ber_snr_analysis(
                 num_bits=analysis_bits
             )
         )
 
-        # Create comparison table
         comparison = pd.DataFrame({
             "Eb/N0 (dB)": ebn0_values,
             "Simulated BER": simulated_ber,
@@ -375,11 +411,10 @@ if selected_module == "Digital Communication":
 
         st.dataframe(
             comparison,
-            use_container_width=True,
+            width="stretch",
             hide_index=True,
         )
 
-        # Validation summary
         col1, col2 = st.columns(2)
 
         col1.metric(
@@ -392,7 +427,6 @@ if selected_module == "Digital Communication":
             f"{comparison['Absolute Difference'].max():.8f}",
         )
 
-        # Convert data to arrays
         ebn0_array = np.asarray(
             ebn0_values,
             dtype=float,
@@ -408,8 +442,7 @@ if selected_module == "Digital Communication":
             dtype=float,
         )
 
-        # Plot theoretical and simulated BER
-        fig, ax = plt.subplots(figsize=(9, 5))
+        fig, ax = plt.subplots(figsize=(7, 4))
 
         ax.semilogy(
             ebn0_array,
@@ -419,7 +452,6 @@ if selected_module == "Digital Communication":
             label="Theoretical BPSK BER",
         )
 
-        # Logarithmic axes cannot display zero
         valid = sim_array > 0
 
         if np.any(valid):
@@ -436,8 +468,8 @@ if selected_module == "Digital Communication":
 
             st.info(
                 "Some Eb/N0 values produced zero observed "
-                "bit errors. These values are not displayed "
-                "on the logarithmic graph."
+                "bit errors and are omitted from the "
+                "logarithmic graph."
             )
 
         ax.set_title(
@@ -457,10 +489,8 @@ if selected_module == "Digital Communication":
         ax.legend()
         fig.tight_layout()
 
-        st.pyplot(fig)
-        plt.close(fig)
+        show_graph(fig)
 
-        # Export research results
         st.subheader("Export Experimental Results")
 
         csv_data = comparison.to_csv(
@@ -475,7 +505,6 @@ if selected_module == "Digital Communication":
             key="ber_validation_download",
         )
 
-        # Engineering explanation
         st.subheader("Engineering Interpretation")
 
         st.latex(
@@ -491,20 +520,19 @@ if selected_module == "Digital Communication":
 
         st.write(
             "The simulated BER is obtained by transmitting "
-            "random bits through a modeled Gaussian-noise "
-            "channel and counting detection errors."
+            "random bits through a Gaussian-noise channel "
+            "and counting detection errors."
         )
 
         st.write(
-            "As Eb/N0 increases, the error probability "
-            "decreases. Simulated BER should approximately "
-            "follow the theoretical prediction."
+            "As Eb/N0 increases, the bit-error probability "
+            "decreases. The simulated results should "
+            "approximately follow the theoretical model."
         )
 
         st.caption(
-            "Differences occur because finite simulations "
-            "contain random variations. Observing zero "
-            "errors does not mean the true BER is zero."
+            "Finite sample sizes create random variation. "
+            "Zero observed errors do not imply zero true BER."
         )
 
 
@@ -523,7 +551,9 @@ elif selected_module == "Wireless Link Analyzer":
 
     distance = st.slider(
         "Aircraft Distance (km)",
-        1, 100, 10,
+        1,
+        100,
+        10,
         key="wireless_distance",
     )
 
@@ -536,7 +566,9 @@ elif selected_module == "Wireless Link Analyzer":
 
     transmit_power = st.slider(
         "Transmit Power (dBm)",
-        0, 50, 30,
+        0,
+        50,
+        30,
         key="wireless_power",
     )
 
@@ -549,18 +581,24 @@ elif selected_module == "Wireless Link Analyzer":
 
     noise_figure = st.slider(
         "Noise Figure (dB)",
-        0, 20, 5,
+        0,
+        20,
+        5,
         key="wireless_noise_figure",
     )
 
     required_snr = st.slider(
         "Assumed Required SNR (dB)",
-        0, 30, 10,
+        0,
+        30,
+        10,
         key="wireless_required_snr",
     )
 
-    # Engineering calculations
-    fspl = calculate_fspl(distance, frequency)
+    fspl = calculate_fspl(
+        distance,
+        frequency,
+    )
 
     received_power = calculate_received_power(
         transmit_power,
@@ -587,13 +625,27 @@ elif selected_module == "Wireless Link Analyzer":
 
     c1, c2 = st.columns(2)
 
-    c1.metric("FSPL", f"{fspl:.2f} dB")
-    c2.metric("Received Power", f"{received_power:.2f} dBm")
+    c1.metric(
+        "FSPL",
+        f"{fspl:.2f} dB",
+    )
+
+    c2.metric(
+        "Received Power",
+        f"{received_power:.2f} dBm",
+    )
 
     c3, c4 = st.columns(2)
 
-    c3.metric("SNR", f"{snr:.2f} dB")
-    c4.metric("Link Margin", f"{margin:.2f} dB")
+    c3.metric(
+        "SNR",
+        f"{snr:.2f} dB",
+    )
+
+    c4.metric(
+        "Link Margin",
+        f"{margin:.2f} dB",
+    )
 
     st.write(
         "Estimated receiver noise:",
@@ -606,16 +658,22 @@ elif selected_module == "Wireless Link Analyzer":
     )
 
     if margin >= 0:
-        st.success("Assumed SNR requirement satisfied.")
+
+        st.success(
+            "Assumed SNR requirement satisfied."
+        )
+
     else:
-        st.warning("Assumed SNR requirement not satisfied.")
+
+        st.warning(
+            "Assumed SNR requirement not satisfied."
+        )
 
     st.caption(
         "Ideal free-space model with zero antenna gains "
         "and additional losses. Thresholds are illustrative."
     )
 
-    # Wireless performance graphs
     st.subheader("Wireless Performance vs Distance")
 
     graph_distances = list(range(1, 101))
@@ -627,7 +685,9 @@ elif selected_module == "Wireless Link Analyzer":
 
     graph_power = [
         calculate_received_power(
-            transmit_power, d, frequency
+            transmit_power,
+            d,
+            frequency,
         )
         for d in graph_distances
     ]
@@ -651,7 +711,7 @@ elif selected_module == "Wireless Link Analyzer":
 
     for title, values, label in graphs:
 
-        fig, ax = plt.subplots(figsize=(9, 4))
+        fig, ax = plt.subplots(figsize=(7, 3.5))
 
         ax.plot(
             graph_distances,
@@ -666,6 +726,7 @@ elif selected_module == "Wireless Link Analyzer":
         )
 
         if title == "Link Margin":
+
             ax.axhline(
                 0,
                 linestyle=":",
@@ -678,9 +739,9 @@ elif selected_module == "Wireless Link Analyzer":
 
         ax.grid(True)
         ax.legend()
+        fig.tight_layout()
 
-        st.pyplot(fig)
-        plt.close(fig)
+        show_graph(fig)
 
 
 # ============================================================
@@ -698,32 +759,42 @@ elif selected_module == "Network Monitor":
 
     packets = st.slider(
         "Number of Packets",
-        100, 1000, 100,
+        100,
+        1000,
+        100,
         step=100,
         key="network_packets",
     )
 
     latency = st.slider(
         "Base One-way Latency (ms)",
-        10, 200, 40,
+        10,
+        200,
+        40,
         key="network_latency",
     )
 
     delay_std = st.slider(
         "Delay Variation (ms)",
-        0, 100, 10,
+        0,
+        100,
+        10,
         key="network_delay_std",
     )
 
     loss = st.slider(
         "Packet Loss Probability (%)",
-        0, 30, 2,
+        0,
+        30,
+        2,
         key="network_loss",
     )
 
     duration = st.slider(
         "Observation Duration (seconds)",
-        1, 60, 10,
+        1,
+        60,
+        10,
         key="network_duration",
     )
 
@@ -772,15 +843,26 @@ elif selected_module == "Network Monitor":
             f"{result['throughput_mbps']:.4f} Mbps",
         )
 
-        st.write("Sent:", result["packets_sent"])
-        st.write("Received:", result["packets_received"])
-        st.write("Lost:", result["packets_lost"])
+        st.write(
+            "Sent:",
+            result["packets_sent"],
+        )
+
+        st.write(
+            "Received:",
+            result["packets_received"],
+        )
+
+        st.write(
+            "Lost:",
+            result["packets_lost"],
+        )
 
         delays = result["received_delays"]
 
         if delays:
 
-            fig, ax = plt.subplots(figsize=(9, 4))
+            fig, ax = plt.subplots(figsize=(7, 3.5))
 
             ax.plot(delays)
 
@@ -789,11 +871,12 @@ elif selected_module == "Network Monitor":
             ax.set_ylabel("Delay (ms)")
 
             ax.grid(True)
+            fig.tight_layout()
 
-            st.pyplot(fig)
-            plt.close(fig)
+            show_graph(fig)
 
         else:
+
             st.warning("No packets were received.")
 
         st.caption(
@@ -825,34 +908,44 @@ elif selected_module == "Aircraft Surveillance Simulator":
 
     latitude = st.number_input(
         "Initial Latitude",
-        -90.0, 90.0, 27.70,
+        -90.0,
+        90.0,
+        27.70,
         format="%.5f",
         key="aircraft_lat",
     )
 
     longitude = st.number_input(
         "Initial Longitude",
-        -180.0, 180.0, 85.35,
+        -180.0,
+        180.0,
+        85.35,
         format="%.5f",
         key="aircraft_lon",
     )
 
     altitude = st.number_input(
         "Altitude (meters)",
-        0, 20000, 3000,
+        0,
+        20000,
+        3000,
         key="aircraft_alt",
     )
 
     speed = st.slider(
         "Ground Speed (km/h)",
-        0, 900, 360,
+        0,
+        900,
+        360,
         step=10,
         key="aircraft_speed",
     )
 
     heading = st.slider(
         "Track Direction (degrees)",
-        0, 359, 90,
+        0,
+        359,
+        90,
         key="aircraft_heading",
     )
 
@@ -862,18 +955,23 @@ elif selected_module == "Aircraft Surveillance Simulator":
     )
 
     st.divider()
+
     st.subheader("Experiment 2: Aircraft Movement")
 
     time_step = st.slider(
         "Position Update Interval (seconds)",
-        5, 60, 10,
+        5,
+        60,
+        10,
         step=5,
         key="aircraft_time_step",
     )
 
     updates = st.slider(
         "Number of Updates",
-        1, 30, 6,
+        1,
+        30,
+        6,
         key="aircraft_updates",
     )
 
@@ -914,6 +1012,7 @@ elif selected_module == "Aircraft Surveillance Simulator":
             for step in range(updates + 1):
 
                 if step > 0:
+
                     aircraft = update_aircraft_position(
                         aircraft,
                         time_step,
@@ -936,17 +1035,33 @@ elif selected_module == "Aircraft Surveillance Simulator":
             c1, c2, c3 = st.columns(3)
 
             c1.metric("Aircraft ID", aircraft_id)
-            c2.metric("Ground Speed", f"{speed} km/h")
-            c3.metric("Track Direction", f"{heading}°")
+
+            c2.metric(
+                "Ground Speed",
+                f"{speed} km/h",
+            )
+
+            c3.metric(
+                "Track Direction",
+                f"{heading}°",
+            )
 
             c4, c5, c6 = st.columns(3)
 
-            c4.metric("Altitude", f"{altitude} m")
+            c4.metric(
+                "Altitude",
+                f"{altitude} m",
+            )
+
             c5.metric(
                 "Travel Distance",
                 f"{travel_distance:.2f} km",
             )
-            c6.metric("Elapsed Time", f"{total_seconds} s")
+
+            c6.metric(
+                "Elapsed Time",
+                f"{total_seconds} s",
+            )
 
             st.write(
                 "Final Latitude:",
@@ -968,7 +1083,7 @@ elif selected_module == "Aircraft Surveillance Simulator":
 
             st.dataframe(
                 df,
-                use_container_width=True,
+                width="stretch",
             )
 
             for field, label in [
@@ -976,7 +1091,9 @@ elif selected_module == "Aircraft Surveillance Simulator":
                 ("longitude", "Longitude"),
             ]:
 
-                fig, ax = plt.subplots(figsize=(9, 4))
+                fig, ax = plt.subplots(
+                    figsize=(7, 3.5)
+                )
 
                 ax.plot(
                     df["time_seconds"],
@@ -987,15 +1104,17 @@ elif selected_module == "Aircraft Surveillance Simulator":
                 ax.set_title(
                     f"Aircraft {label} vs Time"
                 )
+
                 ax.set_xlabel("Time (seconds)")
                 ax.set_ylabel(label)
-
                 ax.grid(True)
+                fig.tight_layout()
 
-                st.pyplot(fig)
-                plt.close(fig)
+                show_graph(fig)
 
-            st.success("Aircraft simulation completed.")
+            st.success(
+                "Aircraft simulation completed."
+            )
 
             st.caption(
                 "Constant speed, heading, and altitude; "
@@ -1021,6 +1140,10 @@ elif selected_module == "Reliability and Failover":
         "Study primary-link failure, backup-link selection, "
         "recovery time, and service availability."
     )
+
+    # --------------------------------------------------------
+    # EXPERIMENT 1: LINK SELECTION
+    # --------------------------------------------------------
 
     st.subheader("Experiment 1: Link Selection")
 
@@ -1073,18 +1196,24 @@ elif selected_module == "Reliability and Failover":
 
     st.divider()
 
+    # --------------------------------------------------------
+    # EXPERIMENT 2: RECOVERY TIME AND AVAILABILITY
+    # --------------------------------------------------------
+
     st.subheader(
         "Experiment 2: Recovery Time and Availability"
     )
 
     st.caption(
-        "This separate recovery experiment assumes "
+        "This recovery experiment assumes "
         "the backup link is available."
     )
 
     total_time = st.slider(
         "Observation Duration (seconds)",
-        10, 300, 60,
+        10,
+        300,
+        60,
         step=10,
         key="reliability_total_time",
     )
@@ -1099,7 +1228,9 @@ elif selected_module == "Reliability and Failover":
 
     failover_delay = st.slider(
         "Backup Activation Delay (seconds)",
-        0, 60, 5,
+        0,
+        60,
+        5,
         key="reliability_failover_delay",
     )
 
@@ -1147,8 +1278,10 @@ elif selected_module == "Reliability and Failover":
 
         fig = plot_failover_timeline(result)
 
-        st.pyplot(fig)
-        plt.close(fig)
+        fig.set_size_inches(7, 3.5)
+        fig.tight_layout()
+
+        show_graph(fig)
 
         st.caption(
             "Deterministic educational model. "
@@ -1172,9 +1305,7 @@ elif selected_module == "Integrated System Simulation":
 
     st.info(
         "This is an educational synthetic model. "
-        "The results do not represent live airport data. "
-        "Assumptions include independent bit errors, "
-        "simplified receiver noise, and a working backup link."
+        "Results do not represent live airport data."
     )
 
     st.subheader("Simulation Settings")
@@ -1185,19 +1316,25 @@ elif selected_module == "Integrated System Simulation":
 
         time_step = st.slider(
             "Update Interval (seconds)",
-            1, 20, 5,
+            1,
+            20,
+            5,
             key="integrated_time_step",
         )
 
         number_updates = st.slider(
             "Number of Updates",
-            5, 60, 12,
+            5,
+            60,
+            12,
             key="integrated_updates",
         )
 
         attenuation = st.slider(
             "Additional Attenuation (dB)",
-            0, 80, 50,
+            0,
+            80,
+            50,
             key="integrated_attenuation",
         )
 
@@ -1213,13 +1350,17 @@ elif selected_module == "Integrated System Simulation":
 
         backup_delay = st.slider(
             "Backup Activation Delay (seconds)",
-            0, 30, 5,
+            0,
+            30,
+            5,
             key="integrated_backup_delay",
         )
 
         packets_per_update = st.slider(
             "Packets Per Update",
-            10, 1000, 100,
+            10,
+            1000,
+            100,
             step=10,
             key="integrated_packets",
         )
@@ -1293,7 +1434,8 @@ elif selected_module == "Integrated System Simulation":
 
                 delivery_percent = (
                     100 * total_received / total_sent
-                    if total_sent > 0 else 0
+                    if total_sent > 0
+                    else 0
                 )
 
                 st.subheader(
@@ -1338,7 +1480,7 @@ elif selected_module == "Integrated System Simulation":
 
                 st.dataframe(
                     df,
-                    use_container_width=True,
+                    width="stretch",
                 )
 
                 st.subheader("Aircraft Position Map")
@@ -1354,8 +1496,11 @@ elif selected_module == "Integrated System Simulation":
                 figures = plot_integrated_results(results)
 
                 for fig in figures:
-                    st.pyplot(fig)
-                    plt.close(fig)
+
+                    fig.set_size_inches(7, 3.5)
+                    fig.tight_layout()
+
+                    show_graph(fig)
 
                 st.caption(
                     "Packet delivery is sampled at discrete "
@@ -1367,7 +1512,7 @@ elif selected_module == "Integrated System Simulation":
                 st.subheader("Engineering Interpretation")
 
                 st.write(
-                    "Aircraft movement changes the estimated "
+                    "Aircraft movement changes estimated "
                     "slant range, free-space path loss, "
                     "received power, and SNR."
                 )
@@ -1380,12 +1525,11 @@ elif selected_module == "Integrated System Simulation":
 
                 st.write(
                     "The packet model uses the estimated "
-                    "error probability to simulate successful "
-                    "and unsuccessful packet delivery."
+                    "error probability to simulate packet delivery."
                 )
 
                 st.write(
-                    "During the simulated failover interruption, "
+                    "During simulated failover interruption, "
                     "packets at unavailable observation points "
                     "are not delivered."
                 )
@@ -1399,4 +1543,245 @@ elif selected_module == "Integrated System Simulation":
 
             st.error(
                 f"Integrated simulation error: {error}"
+            )
+
+
+# ============================================================
+# MODULE 7: RESEARCH COMPARISON
+# FIXED-DELAY VS ADAPTIVE FAILOVER
+# ============================================================
+
+elif selected_module == "Research: Fixed vs Adaptive Failover":
+
+    st.header(
+        "Research: Fixed-Delay vs Adaptive Failover"
+    )
+
+    st.info(
+        "This is a software-based research prototype. "
+        "It is not a validated operational aviation system."
+    )
+
+    st.write(
+        "Compare fixed-delay and signal-quality-based "
+        "adaptive failover using the same aircraft movement, "
+        "wireless channel conditions, and packet traffic."
+    )
+
+    # --------------------------------------------------------
+    # EXPERIMENT SETTINGS
+    # --------------------------------------------------------
+
+    st.subheader("Experiment Settings")
+
+    comparison_scenario = st.selectbox(
+        "Communication Scenario",
+        [
+            "gradual_degradation",
+            "brief_fade",
+            "sudden_failure",
+            "fluctuating_signal",
+        ],
+        key="failover_comparison_scenario",
+    )
+
+    comparison_duration = st.slider(
+        "Comparison Duration (seconds)",
+        min_value=30,
+        max_value=180,
+        value=60,
+        step=10,
+        key="failover_comparison_duration",
+    )
+
+    comparison_packet_rate = st.slider(
+        "Packets per Second",
+        min_value=10,
+        max_value=200,
+        value=40,
+        step=10,
+        key="failover_comparison_packet_rate",
+    )
+
+    comparison_seed = st.number_input(
+        "Random Seed (for repeatable results)",
+        min_value=0,
+        max_value=1000000,
+        value=42,
+        step=1,
+        key="failover_comparison_seed",
+    )
+
+    if st.button(
+        "Run Fixed vs Adaptive Comparison",
+        key="run_fixed_adaptive_comparison",
+    ):
+
+        try:
+
+            from modules.failover_comparison import (
+                run_failover_comparison,
+                plot_comparison,
+            )
+
+            trace, results, summary = (
+                run_failover_comparison(
+                    scenario=comparison_scenario,
+                    duration=comparison_duration,
+                    seed=int(comparison_seed),
+                    packets_per_second=comparison_packet_rate,
+                )
+            )
+
+            # ------------------------------------------------
+            # PERFORMANCE COMPARISON TABLE
+            # ------------------------------------------------
+
+            st.subheader(
+                "Comparative Performance Results"
+            )
+
+            st.dataframe(
+                summary.round(3),
+                width="stretch",
+                hide_index=True,
+            )
+
+            # ------------------------------------------------
+            # GRAPH 1: SNR AND SWITCHING TIMELINE
+            # ------------------------------------------------
+
+            st.subheader(
+                "Graph 1: Signal Quality and Link Switching"
+            )
+
+            fig1, fig2 = plot_comparison(
+                trace,
+                results,
+                comparison_scenario,
+            )
+
+            fig1.set_size_inches(7, 4.7)
+            fig1.tight_layout()
+
+            show_graph(fig1)
+
+            st.caption(
+                "Shows primary and backup signal quality "
+                "and when each failover strategy changes links."
+            )
+
+            # ------------------------------------------------
+            # GRAPH 2: PACKETS RECEIVED OVER TIME
+            # ------------------------------------------------
+
+            st.subheader(
+                "Graph 2: Packet Delivery over Time"
+            )
+
+            fig2.set_size_inches(7, 3.2)
+            fig2.tight_layout()
+
+            show_graph(fig2)
+
+            st.caption(
+                "Shows packets received per second "
+                "under each switching strategy."
+            )
+
+            # ------------------------------------------------
+            # GRAPH 3: OVERALL PACKET DELIVERY RATIO
+            # ------------------------------------------------
+
+            st.subheader(
+                "Graph 3: Overall Packet Delivery Ratio"
+            )
+
+            fig3, ax3 = plt.subplots(
+                figsize=(6.8, 3.2)
+            )
+
+            ax3.bar(
+                summary["strategy"],
+                summary["packet_delivery_ratio_percent"],
+            )
+
+            ax3.set_ylabel(
+                "Packet Delivery Ratio (%)"
+            )
+
+            ax3.set_ylim(0, 100)
+
+            ax3.set_title(
+                "Packet Delivery Ratio by Strategy"
+            )
+
+            ax3.grid(
+                axis="y",
+                alpha=0.3,
+            )
+
+            fig3.tight_layout()
+
+            show_graph(fig3)
+
+            # ------------------------------------------------
+            # EXPORT RESEARCH DATA
+            # ------------------------------------------------
+
+            st.subheader("Export Comparison Data")
+
+            st.download_button(
+                "Download Summary CSV",
+                data=summary.to_csv(
+                    index=False
+                ).encode("utf-8"),
+                file_name="failover_comparison_summary.csv",
+                mime="text/csv",
+                key="failover_summary_csv",
+            )
+
+            st.download_button(
+                "Download Time-Series CSV",
+                data=results.to_csv(
+                    index=False
+                ).encode("utf-8"),
+                file_name="failover_comparison_timeseries.csv",
+                mime="text/csv",
+                key="failover_timeseries_csv",
+            )
+
+            st.download_button(
+                "Download Channel Trace CSV",
+                data=trace.to_csv(
+                    index=False
+                ).encode("utf-8"),
+                file_name="failover_comparison_channel.csv",
+                mime="text/csv",
+                key="failover_channel_csv",
+            )
+
+            st.success(
+                "The comparative simulation completed."
+            )
+
+            st.caption(
+                "Research prototype: results depend on "
+                "assumed attenuation, thresholds, and delays. "
+                "The fixed controller reacts to failure or "
+                "SNR below 0 dB, while the adaptive controller "
+                "uses an 8 dB quality threshold. "
+                "Further verification and repeated trials "
+                "are needed before making research conclusions."
+            )
+
+        except (
+            ImportError,
+            ValueError,
+            TypeError,
+            KeyError,
+        ) as error:
+
+            st.error(
+                f"Failover comparison error: {error}"
             )
