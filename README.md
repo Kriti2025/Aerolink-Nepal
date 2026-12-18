@@ -1,408 +1,231 @@
 
 # ✈️ AeroLink Nepal
 
-## Airport Communication & Surveillance Network Simulator
+### Air-to-Ground Communication and Surveillance Network Simulator
 
-AeroLink Nepal is a Python-based educational engineering simulator developed to study digital communication, wireless propagation, network performance, aircraft surveillance, and communication system reliability.
+AeroLink Nepal is a Python-based simulation platform for studying aircraft-to-ground communication, wireless signal quality, packet transmission, and communication reliability.
 
-The project uses Streamlit to provide an interactive interface for running experiments, visualizing engineering calculations, and investigating how communication-system parameters affect performance.
+It provides an interactive Streamlit dashboard to simulate different communication conditions and analyze system performance.
 
-**Project Type:** Educational Simulation  
-**Programming Language:** Python  
-**User Interface:** Streamlit  
-**Domain:** Electronics and Communication Engineering  
-**Version:** 0.2 (Educational Prototype)
+**Version:** 0.3  
+**Project Type:** Educational and Research Simulation  
+**Developed by:** Kriti Thapaliya
 
 ---
 
-## 1. Project Overview
+## Research Focus
 
-Airport communication and surveillance systems depend on reliable transmission of information between aircraft, ground stations, and monitoring facilities.
+### Performance Evaluation of Fixed and Adaptive Failover Strategies in a Simulated Air-to-Ground Communication System
 
-AeroLink Nepal demonstrates selected engineering concepts related to these systems through numerical simulations.
+Communication between aircraft and ground stations can become unreliable when wireless signals weaken or links fail.
 
-The project covers:
+A backup communication link can help restore connectivity. However, switching too late may increase data loss, while unnecessary switching can cause additional interruptions.
 
-- Digital modulation and noise
-- Bit Error Rate (BER)
-- Forward Error Correction (FEC)
-- Wireless free-space path loss
-- Received signal power and SNR
-- Packet latency, jitter, loss and throughput
-- Synthetic aircraft position tracking
-- Link redundancy and failover
-- Integrated aircraft-to-ground communication analysis
+This research compares two methods:
 
-This project does not use real aircraft surveillance data or operational aviation communication equipment.
+**1. Fixed-Delay Failover**
 
----
+Switches to a backup link after a predefined waiting period following link failure or severe signal degradation.
 
-## 2. Project Objectives
+**2. Signal-Quality-Based Adaptive Failover**
 
-The main objectives are:
+Monitors signal quality and uses predefined thresholds, confirmation time, and hysteresis to determine when switching is needed.
 
-1. Simulate digital communication using BPSK and AWGN.
-2. Investigate the relationship between Eb/N0 and BER.
-3. Demonstrate basic error correction using repetition coding.
-4. Analyze wireless link performance using free-space path loss and a simplified link budget.
-5. Simulate packet transmission and network quality metrics.
-6. Generate synthetic aircraft positions and movement.
-7. Study communication failures and backup-link recovery.
-8. Connect aircraft movement, radio propagation, estimated communication errors and packet delivery.
-9. Visualize results using an interactive Streamlit dashboard.
-10. Validate selected engineering relationships using automated Python tests.
+The main objective is to evaluate how both strategies perform under different simulated communication conditions.
 
 ---
 
-## 3. Technologies Used
+## Engineering Modules
 
-### Python
-Used for numerical calculations, simulations and project logic.
+AeroLink Nepal includes seven modules:
 
-### Streamlit
-Provides the interactive web dashboard.
-
-### NumPy
-Supports numerical operations, random data generation and array processing.
-
-### Pandas
-Organizes simulation results into tables.
-
-### Matplotlib
-Generates engineering graphs and visualizations.
-
-### unittest
-Provides automated tests for selected engineering calculations and system behaviors.
-
-### Git and GitHub
-Used for version control and project management.
+| Module | Description |
+|---|---|
+| Digital Communication | BPSK modulation, AWGN noise, BER analysis, and forward error correction |
+| Wireless Link Analyzer | Free-space path loss, received power, SNR, and link margin |
+| Network Monitor | Packet loss, latency, jitter, and throughput simulation |
+| Aircraft Surveillance | Simulated aircraft movement and position tracking |
+| Reliability and Failover | Backup-link selection, recovery time, and availability |
+| Integrated System Simulation | Aircraft movement, wireless communication, packet delivery, and failover |
+| Fixed vs Adaptive Failover Research | Performance comparison under different signal conditions |
 
 ---
 
-## 4. Engineering Modules
+## Research Methodology
 
-### Module 1: Digital Communication
+The research simulation follows these steps:
 
-This module demonstrates:
+1. Simulate aircraft movement and communication links.
+2. Calculate wireless signal quality for primary and backup links.
+3. Introduce signal degradation or communication failures.
+4. Apply fixed-delay and adaptive failover strategies.
+5. Simulate packet transmission and reception.
+6. Measure packet delivery, downtime, availability, and switching frequency.
+7. Compare the results under different communication conditions.
 
-- Binary Phase Shift Keying (BPSK)
-- Additive White Gaussian Noise (AWGN)
-- Bit Error Rate (BER)
-- Repetition-3 Forward Error Correction
-- BER versus Eb/N0 analysis
+### Simulation Scenarios
 
-The experiments show how channel noise influences the probability of incorrect bit detection.
+The research evaluates four scenarios:
 
-### Module 2: Wireless Link Analyzer
-
-This module calculates:
-
-- Free-Space Path Loss (FSPL)
-- Received signal power
-- Receiver noise power
-- Signal-to-Noise Ratio (SNR)
-- Link margin
-
-It also displays how these quantities change with distance.
-
-The wireless analysis assumes an idealized propagation environment and uses illustrative system parameters.
-
-### Module 3: Network Quality Monitor
-
-This module simulates packet delivery and evaluates:
-
-- Packet latency
-- Jitter
-- Packet loss
-- Throughput
-- Successful and unsuccessful packet transmission
-
-It uses a synthetic network model rather than measurements from a live airport network.
-
-### Module 4: Aircraft Surveillance Simulator
-
-This module generates fictional aircraft information, including:
-
-- Aircraft identifier
-- Latitude and longitude
-- Altitude
-- Ground speed
-- Track direction
-- Position updates over time
-
-It displays synthetic positions on a map and visualizes coordinate changes.
-
-The model assumes constant speed, direction and altitude.
-
-### Module 5: Reliability and Failover
-
-This module investigates communication redundancy using primary and backup links.
-
-It demonstrates:
-
-- Primary-link selection
-- Backup-link activation
-- Communication unavailability
-- Recovery time
-- Service downtime
-- Observed availability
-
-The failover model uses a deterministic recovery delay.
-
-### Module 6: Integrated System Simulation
-
-This module connects several previously independent engineering calculations.
-
-The integrated workflow includes:
-
-1. Generating synthetic aircraft movement
-2. Calculating horizontal distance
-3. Estimating three-dimensional slant range
-4. Calculating free-space path loss
-5. Estimating received power and SNR
-6. Estimating theoretical BPSK bit-error probability
-7. Simulating packet delivery
-8. Modeling primary-link failure and backup recovery
-9. Displaying results through tables, maps and graphs
-
-This module uses simplified mathematical relationships and assumptions to demonstrate system-level interactions.
+- **Gradual Degradation:** Signal quality decreases over time.
+- **Brief Fade:** The signal experiences a temporary reduction.
+- **Sudden Failure:** The primary communication link fails unexpectedly.
+- **Fluctuating Signal:** Signal quality changes repeatedly.
 
 ---
 
-## 5. Project Structure
+## Research Experiments and Results
 
-```text
-Aero/
-|
-|-- app.py
-|
-|-- modules/
-|   |-- __init__.py
-|   |-- aircraft_surveillance.py
-|   |-- ber_snr_analysis_new.py
-|   |-- fec_awgn_experiment.py
-|   |-- wireless_link.py
-|   |-- network_monitor.py
-|   |-- reliability.py
-|   |-- integrated_simulation.py
-|   |-- integrated_visualization.py
-|
-|-- tests/
-|   |-- test_integrated_simulation.py
-|
-|-- docs/
-|   |-- learning_journal.md
-|
-|-- results/
-|
-|-- README.md
-|-- .gitignore
-```
+The project supports both individual comparisons and repeated-trial experiments.
 
-Additional experimental and supporting files may exist in the repository.
+### Repeated-Trial Experiment
+
+The `run_research_trials.py` script performs 30 trials for each of the four scenarios.
+
+This produces 120 paired trials and 240 strategy evaluations.
+
+Each experiment compares:
+
+- Packet Delivery Ratio (PDR)
+- Communication Downtime
+- Observed Availability
+- Switching Frequency
+
+### Preliminary Results
+
+Average packet delivery ratio from 30 trials per scenario:
+
+| Communication Scenario | Adaptive Failover | Fixed-Delay Failover |
+|---|---:|---:|
+| Brief Fade | 96.67% | 96.67% |
+| Fluctuating Signal | 93.85% | 70.30% |
+| Gradual Degradation | 95.92% | 81.42% |
+| Sudden Failure | 93.33% | 91.67% |
+
+Under the tested simulation settings, adaptive failover achieved higher packet delivery in three scenarios, while both methods performed equally during brief fading.
+
+The results depend on the configured signal conditions, thresholds, and switching rules. They do not establish that one strategy is always superior.
 
 ---
 
-## 6. Installation and Setup
+## Technologies Used
 
-### Prerequisites
+- **Python** — Simulation and calculations
+- **Streamlit** — Interactive dashboard
+- **NumPy** — Numerical computations
+- **Pandas** — Data processing and analysis
+- **Matplotlib** — Graphs and visualizations
+- **Git and GitHub** — Version control
 
-- Python 3
-- pip
-- VS Code or another Python editor
-- Git (optional)
+---
 
-### Clone the repository
+## Installation and Setup
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Kriti2025/Aerolink-Nepal.git
 cd Aerolink-Nepal
 ```
 
-Note: If the repository is private, access permissions are required.
+### 2. Create a Virtual Environment
 
-### Create a virtual environment
-
-On Windows:
-
-```powershell
+```bash
 python -m venv .venv
 ```
 
-Activate it:
+Activate the environment on Windows:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Install dependencies
+### 3. Install Dependencies
 
-```powershell
-python -m pip install streamlit numpy pandas matplotlib
+```bash
+python -m pip install -r requirements.txt
 ```
 
-### Run the Streamlit application
+### 4. Run AeroLink Nepal
 
-```powershell
+```bash
 python -m streamlit run app.py
 ```
 
-Open the local URL displayed by Streamlit in the terminal.
+Open the local URL displayed in the terminal, usually:
 
-The default is commonly:
-
-```text
 http://localhost:8501
+
+---
+
+## Running the Research Experiments
+
+### Single Comparison
+
+In the Streamlit dashboard:
+
+1. Select **Research: Fixed vs Adaptive Failover**.
+2. Choose a communication scenario.
+3. Configure the simulation settings.
+4. Click **Run Fixed vs Adaptive Comparison**.
+5. View the results table and graphs.
+
+### Repeated-Trial Comparison
+
+Run the following command:
+
+```bash
+python run_research_trials.py
 ```
 
-The port may differ if another application is already using it.
+The experiment generates:
 
----
+- `results/research_all_trials.csv`
+- `results/research_summary.csv`
 
-## 7. Running Simulations
+The Streamlit dashboard displays the repeated-trial results when the summary CSV exists.
 
-Select an engineering module from the dropdown menu in the Streamlit application.
+### Run Automated Tests
 
-Adjust the available parameters and run the relevant experiment.
-
-The dashboard presents numerical measurements, visualizations or tables depending on the selected module.
-
-### Integrated Simulation
-
-Select **Integrated System Simulation**.
-
-Configure the simulation duration, attenuation, failure time, backup activation delay and packet count.
-
-Click **Run Complete Integrated Simulation**.
-
-The results include:
-
-- Aircraft position updates
-- Slant range
-- Free-space path loss
-- Received power
-- Estimated SNR
-- Bit-error probability
-- Packet delivery statistics
-- Active communication link
-- Failover behavior
-
----
-
-## 8. Running Automated Tests
-
-The project contains automated engineering validation tests.
-
-Run:
-
-```powershell
+```bash
 python -m unittest discover -s tests -p "test_*.py" -v
 ```
 
-The tests check selected mathematical and logical relationships, including:
+---
 
-- Zero horizontal distance between identical coordinates
-- Known slant-range calculations
-- Slant range increasing with altitude
-- Theoretical BPSK BER decreasing as SNR increases
-- Packet error probability increasing with BER
-- Primary and backup link selection
-- Communication interruption during failover
-- Integrated record counts
-- Packet accounting consistency
+## Research Significance
 
-Passing these tests supports the correctness of the tested behaviors but does not establish compliance with operational aviation requirements.
+AeroLink Nepal provides a low-cost and reproducible environment for studying communication recovery without requiring physical aircraft or radio equipment.
+
+The project helps examine how different failover decisions affect successful data delivery and communication continuity.
+
+The findings may support further research into reliable wireless communication systems.
 
 ---
 
-## 9. Important Engineering Formulas
+## Limitations and Future Improvements
 
-### Free-Space Path Loss
+The current platform uses simulated aircraft movement, simplified wireless channel models, and assumed switching parameters.
 
-FSPL(dB) = 32.44 + 20log10(d) + 20log10(f)
+The two failover strategies use different signal-quality thresholds and decision rules. Therefore, the results compare the implemented strategies rather than isolating switching delay alone.
 
-Where:
+Future improvements may include:
 
-- d = distance in kilometers
-- f = frequency in MHz
+- More realistic signal fading and interference
+- Multiple backup communication links
+- Different failover thresholds and algorithms
+- Real-world wireless measurements
+- Hardware-based testing and validation
 
-### Received Power
-
-Pr(dBm) = Pt(dBm) + Gt(dBi) + Gr(dBi) - FSPL(dB) - Other Losses(dB)
-
-### Signal-to-Noise Ratio
-
-SNR(dB) = Received Power(dBm) - Noise Power(dBm)
-
-### Approximate Slant Range
-
-Slant Range = sqrt(Horizontal Distance² + Height Difference²)
-
-This approximation assumes local flat-Earth geometry.
-
-### Bit Error Rate
-
-BER = Number of Incorrect Bits / Total Bits
-
-### Observed Availability
-
-Availability(%) = Uptime / Observation Time × 100
+**Note:** AeroLink Nepal is a software-based research prototype. It is not intended for operational aviation communication or safety-critical use.
 
 ---
 
-## 10. Assumptions and Limitations
+## Author
 
-AeroLink Nepal is an educational prototype.
+**Kriti Thapaliya**
 
-Key limitations include:
+Department of Electronics, Information and Communication Engineering  
+Kathmandu Engineering College, Nepal
 
-- Aircraft positions are synthetic.
-- No real radar or ADS-B receiver is connected.
-- Aircraft movement uses simplified kinematic assumptions.
-- Slant-range calculations use an approximate geometric model.
-- The wireless channel primarily uses free-space propagation.
-- Antenna patterns, terrain, weather and multipath propagation are not modeled comprehensively.
-- BPSK BER calculations use theoretical AWGN assumptions.
-- The integrated model uses a simplified relationship between receiver SNR and Eb/N0.
-- Packet errors are assumed independent in the simplified model.
-- Additional attenuation and backup-link penalties are hypothetical parameters.
-- Failover recovery uses a deterministic delay.
-- Packet delivery is sampled at discrete update times.
-- Network latency and jitter are not yet fully integrated with the radio-to-packet simulation.
-- Results are not suitable for operational aviation decisions.
-
----
-
-## 11. Future Improvements
-
-Possible improvements include:
-
-- More realistic aircraft trajectories
-- Accurate ground-station elevation and antenna positions
-- More detailed radio propagation models
-- Weather, fading and interference simulation
-- Antenna gains and directionality
-- Better Eb/N0 and receiver bandwidth modeling
-- Integrated packet latency and jitter analysis
-- More realistic backup-link behavior
-- Exporting results to CSV
-- Additional automated tests
-- Improved technical visualization and documentation
-
----
-
-## 12. Conclusion
-
-AeroLink Nepal combines communication engineering concepts into an interactive educational simulator.
-
-Its main contribution is showing how aircraft movement, radio propagation, digital communication errors, packet delivery and failover behavior can be represented and studied together under documented assumptions.
-
-The project is intended for learning, experimentation and engineering analysis rather than real-world airport operations.
-
----
-
-## 13. Repository
-
-GitHub:
-
-https://github.com/Kriti2025/Aerolink-Nepal
+**GitHub:** https://github.com/Kriti2025/Aerolink-Nepal
